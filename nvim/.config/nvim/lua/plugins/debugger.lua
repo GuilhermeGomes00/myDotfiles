@@ -5,7 +5,10 @@ end
 
 local function python_for_debugpy()
   local mason_python = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
-  return vim.uv.fs_stat(mason_python) and mason_python or executable("python")
+  if not require("config.platform").nixos and vim.uv.fs_stat(mason_python) then
+    return mason_python
+  end
+  return executable("python3")
 end
 
 return {
@@ -92,7 +95,7 @@ return {
         type = "server",
         host = "127.0.0.1",
         port = "${port}",
-        executable = { command = executable("js-debug-adapter"), args = { "${port}" } },
+        executable = { command = executable(require("config.platform").nixos and "js-debug" or "js-debug-adapter"), args = { "${port}" } },
       }
       local js_configurations = {
         {

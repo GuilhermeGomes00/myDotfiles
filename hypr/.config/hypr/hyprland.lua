@@ -384,14 +384,7 @@ hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
 -- CTRL + SHIFT + M3 muta/desmuta o microfone e toca um som
 hl.bind(
 	"CTRL + SHIFT + mouse:274",
-	hl.dsp.exec_cmd(
-		"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; "
-			.. "if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then "
-			.. 'mpv --no-video --volume=50 "$HOME/.local/share/soundsmic/mute/microphone-muted-teamspeak.mp3" >/dev/null 2>&1 & '
-			.. "else "
-			.. 'mpv --no-video --volume=50 "$HOME/.local/share/soundsmic/unmute/microphone-activated-teamspeak.mp3" >/dev/null 2>&1 & '
-			.. "fi"
-	)
+	hl.dsp.exec_cmd('sh "$HOME/.config/waybar/assets/toggle_mic.sh"')
 )
 
 local mango = os.getenv("HOME") .. "/.local/bin/mangohud-cs2-toggle"

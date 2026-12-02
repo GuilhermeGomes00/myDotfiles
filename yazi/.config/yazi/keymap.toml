@@ -13,3 +13,8 @@ desc = "Extrair arquivo aqui"
 on = "<C-t>"
 run = 'shell "kitty --directory ." --orphan'
 desc = "Abrir terminal aqui"
+
+[[mgr.prepend_keymap]]
+on = "<C-n>"
+run = "shell -- ripdrag %s"
+desc = "Drag and drop files"

@@ -1,13 +1,13 @@
 # Neovim IDE
 
-Configuração modular para Neovim 0.12+, Arch Linux, Wayland e Kitty. O ponto de
+Configuração modular para Neovim 0.12+, NixOS ou Arch Linux, Wayland e Kitty. O ponto de
 entrada é `init.lua`; opções, autocmds e utilitários ficam em `lua/config/`, e
 cada área de plugins possui um arquivo pequeno em `lua/plugins/`.
 
 ## Manutenção
 
 - `:Lazy` gerencia plugins; as revisões ficam fixadas em `lazy-lock.json`.
-- `:Mason` gerencia LSPs, formatadores, linters e adapters de debug.
+- `:Mason` gerencia ferramentas externas; no NixOS, a maioria vem do Nixpkgs.
 - `:MasonToolsInstall` reinstala ferramentas ausentes; o
   [mason-tool-installer](https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim)
   também verifica a lista de `lua/plugins/tools.lua` ao iniciar, sem atualizar
@@ -22,48 +22,51 @@ cada área de plugins possui um arquivo pequeno em `lua/plugins/`.
 - Snippets pessoais seguem o formato VS Code em `snippets/`; os snippets C#
   iniciais estão em `snippets/csharp.json`.
 
-## Dependências externas
+## Dependências externas no NixOS 26.05
 
-Dependências do sistema necessárias para os recursos configurados:
+A configuração usa pacotes Nix para servidores, formatadores, linters e
+adaptadores que frequentemente distribuem binários incompatíveis com NixOS.
+Lazy continua gerenciando os plugins. No NixOS, Mason mantém Roslyn e os bundles
+Java; o PATH do sistema tem prioridade. Se já instalou outras ferramentas no
+Mason, remova as duplicatas por `:Mason` depois de verificar os pacotes Nix.
 
-```bash
-sudo pacman -S --needed neovim git ripgrep fd fzf bat wl-clipboard \
-  tree-sitter-cli nodejs npm dotnet-sdk aspnet-runtime go clang jdk-openjdk
+Adicione os itens abaixo à lista existente `environment.systemPackages` em
+`/etc/nixos/configuration.nix` (os SDKs .NET 9 e 10, Go, Node e JDK 21 já
+estão declarados no sistema auditado):
+
+```nix
+# Dentro de environment.systemPackages = with pkgs; [ ... ];
+gcc tree-sitter unzip
+(python3.withPackages (ps: [ ps.debugpy ps.pytest ]))
+gopls jdt-language-server vtsls basedpyright lua-language-server clang-tools
+bash-language-server vscode-langservers-extracted marksman taplo yaml-language-server
+csharpier gofumpt prettier ruff google-java-format stylua shfmt shellcheck cspell eslint_d
+netcoredbg delve vscode-js-debug
+fd fzf bat ripgrep wl-clipboard lazygit
+(writeShellScriptBin "codelldb" ''
+  exec ${vscode-extensions.vadimcn.vscode-lldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb "$@"
+'')
 ```
 
-Finalidade:
+Após aplicar o sistema, use GNU Stow a partir da raiz dos dotfiles para vincular
+`nvim/.config/nvim` a `~/.config/nvim`, caso ainda não esteja vinculado.
+No primeiro uso, Lazy instala os plugins e Mason instala Roslyn, java-test e
+java-debug-adapter. Reinicie o Neovim após a instalação dos bundles Java. Use
+`:Mason`, `:MasonLog`, `:ConformInfo`, `:LspInfo` e `:checkhealth`
+para diagnóstico. `:NeotestJava setup` instala o JUnit Platform Console;
+projetos também precisam de seus próprios runners e dependências de testes.
 
-- `git`: Gitsigns, root de projetos e plugins.
-- `ripgrep`, `fd`, `fzf`, `bat`: busca e preview do FzfLua.
-- `wl-clipboard`: clipboard `unnamedplus` no Wayland.
-- `tree-sitter-cli`: compilação dos parsers da API atual do Treesitter.
-- `nodejs` e `npm`: projetos JS/TS e ferramentas desse ecossistema.
-- `dotnet-sdk`, `go`, `clang`, `jdk-openjdk`: SDKs/compiladores dos projetos;
-  JDTLS exige Java 21 ou superior. A configuração procura esse runtime em
-  `/usr/lib/jvm` quando o Java padrão é antigo.
-- `aspnet-runtime`: runtime ASP.NET 10 exigido pelo CSharpier instalado pelo Mason.
-- `eslint_d` (Mason): lint adicional de JS/TS; use a configuração ESLint do projeto.
+O JDTLS usa Java 21+ de `JAVA_HOME` ou do PATH. O Python fornecido acima
+inclui debugpy e pytest; ambientes virtuais de projetos podem exigir pytest
+próprio. A instalação dos parsers requer `tree-sitter`, compilador C, curl e
+tar. O JDK, Node, npm, Go e os SDKs .NET devem permanecer disponíveis no PATH.
+Para ESLint e ferramentas de teste JS/TS, configure as dependências no projeto.
 
-O Mason já instalou, dentro dos dados do Neovim, os LSPs, formatadores,
-linters e adapters usados pela configuração: Roslyn, gopls, vtsls,
-BasedPyright, clangd, jdtls, lua-language-server, servidores web/dados,
-CSharpier, gofumpt, Prettier, Ruff, clang-format, google-java-format, StyLua,
-shfmt, Taplo, ShellCheck, cspell, eslint_d, netcoredbg, Delve, debugpy, js-debug,
-codelldb e os bundles Java. Portanto, não é necessário duplicá-los no sistema.
-O Roslyn vem do registro recomendado pelo `roslyn.nvim` e está na versão
-5.12.0, compatível com o requisito atual do plugin.
-`:NeotestJava setup` instala o JUnit Platform Console usado pelo `neotest-java`
-e confere seu SHA-256.
-
-Opcional:
-
-```bash
-sudo pacman -S --needed lazygit
-```
-
-`lazygit` habilita `<leader>gg`. A Nerd Font
-`ttf-jetbrains-mono-nerd` já está instalada; selecione uma família Nerd Font no
-Kitty se os ícones não aparecerem.
+Não é necessário habilitar `nix-ld` para os pacotes Nix listados. O executável ELF do Roslyn distribuído pelo Mason não inicia neste NixOS;
+a configuração executa sua DLL diretamente com o .NET do sistema, sem modo
+daemon. Atualizações do pacote podem mudar esse caminho. Outros executáveis
+pré-compilados podem exigir ajustes no NixOS. Em outras
+distribuições, a lista original de ferramentas do Mason continua ativa.
 
 ## Transparência
 

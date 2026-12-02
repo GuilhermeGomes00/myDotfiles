@@ -4,7 +4,11 @@ return {
     lazy = false,
     dependencies = { "mason-org/mason.nvim" },
     opts = {
-      ensure_installed = {
+      ensure_installed = require("config.platform").nixos and {
+        "roslyn",
+        "java-debug-adapter",
+        "java-test",
+      } or {
         "roslyn",
         "csharpier",
         "gofumpt",

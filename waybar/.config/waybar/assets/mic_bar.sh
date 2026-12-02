@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 while true; do
     # Get microphone volume and mute status
@@ -9,18 +9,18 @@ while true; do
 
     # Check for MUTE tag (faster)
     if [[ "$output" == *"[MUTED]"* ]]; then
-      muted="yes"
+        muted="yes"
     else
-      muted="no"
+        muted="no"
     fi
 
     if [ "$muted" = "yes" ]; then
-      BAR=" " # Mic muted
+        BAR=" " # Mic muted
     else
-      BAR="" # Mic on
+        BAR="" # Mic on
     fi
 
     # Output JSON for Waybar
     echo "{\"text\": \"$BAR\", \"tooltip\": \"Microfone: ${volume}%\", \"class\": \"custom-microphone\"}"
-	sleep 1
+    sleep 1
 done

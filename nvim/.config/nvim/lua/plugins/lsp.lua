@@ -44,6 +44,7 @@ return {
     lazy = false,
     opts = {
       ui = { border = "rounded" },
+      PATH = require("config.platform").nixos and "append" or "prepend",
       -- roslyn.nvim recommends this registry for the server version shipped
       -- with VS Code; the core Mason package currently lags its minimum.
       registries = {
@@ -67,6 +68,17 @@ return {
 
       local capabilities = require("blink.cmp").get_lsp_capabilities()
       vim.lsp.config("*", { capabilities = capabilities })
+
+      if require("config.platform").nixos then
+        -- Mason's native apphost expects a conventional Linux ELF loader.
+        vim.lsp.config("roslyn", {
+          cmd = {
+            "dotnet",
+            vim.fn.stdpath("data") .. "/mason/packages/roslyn/libexec/Microsoft.CodeAnalysis.LanguageServer.dll",
+            "--stdio", "--clientProcessId", tostring(vim.uv.os_getpid()),
+          },
+        })
+      end
 
       vim.lsp.config("gopls", {
         settings = {
@@ -143,7 +155,7 @@ return {
     lazy = false,
     dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
     opts = {
-      ensure_installed = vim.list_extend(vim.deepcopy(servers), { "jdtls" }),
+      ensure_installed = require("config.platform").nixos and {} or vim.list_extend(vim.deepcopy(servers), { "jdtls" }),
       automatic_enable = false,
     },
   },

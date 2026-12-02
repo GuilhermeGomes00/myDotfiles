@@ -16,7 +16,7 @@ end
 
 local function lazygit()
 	if vim.fn.executable("lazygit") ~= 1 then
-		vim.notify("lazygit não está instalado (Arch: sudo pacman -S lazygit)", vim.log.levels.WARN)
+		vim.notify("lazygit não está instalado ou não está no PATH", vim.log.levels.WARN)
 		return
 	end
 	Snacks.terminal.toggle("lazygit", {

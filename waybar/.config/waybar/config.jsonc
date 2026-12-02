@@ -27,13 +27,13 @@
       "sort-by-number": true,
       "tooltip": false,
     },
-    "custom/weather": {
-      "format": "{}",
-      "return-type": "json",
-      "exec": "~/.config/waybar/backup/assets/weather",
-      "restart-interval": 300,
-      "tooltip": true,
-    },
+"custom/weather": {
+  "format": "{}",
+  "return-type": "json",
+  "exec": "$HOME/.config/waybar/assets/weather",
+  "interval": 300,
+  "tooltip": true
+},
     "network": {
       "interval": 5,
       "format-wifi": " {bandwidthDownBits}",
@@ -72,7 +72,7 @@
       "format": "{}",
       "return-type": "json",
       "exec": "~/.config/waybar/assets/mic_bar.sh",
-      "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+      "on-click": "sh ~/.config/waybar/assets/toggle_mic.sh",
       "on-click-right": "kitty -e wiremix",
       "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ --limit 1.0",
       "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
@@ -123,13 +123,13 @@
       "sort-by-number": true,
       "tooltip": false,
     },
-    "custom/weather": {
-      "format": "{}",
-      "return-type": "json",
-      "exec": "~/.config/waybar/backup/assets/weather",
-      "restart-interval": 300,
-      "tooltip": true,
-    },
+"custom/weather": {
+  "format": "{}",
+  "return-type": "json",
+  "exec": "$HOME/.config/waybar/assets/weather",
+  "interval": 300,
+  "tooltip": true
+},
     "network": {
       "interval": 5,
       "format-wifi": " {bandwidthDownBits}",
@@ -168,7 +168,7 @@
       "format": "{}",
       "return-type": "json",
       "exec": "~/.config/waybar/assets/mic_bar.sh",
-      "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+      "on-click": "sh ~/.config/waybar/assets/toggle_mic.sh",
       "on-click-right": "kitty -e wiremix",
       "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ --limit 1.0",
       "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",

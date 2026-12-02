@@ -19,7 +19,9 @@ end
 
 local function java_executable()
   local candidates = { vim.fn.exepath("java") }
-  vim.list_extend(candidates, vim.fn.glob("/usr/lib/jvm/*/bin/java", false, true))
+  if vim.env.JAVA_HOME and vim.env.JAVA_HOME ~= "" then
+    table.insert(candidates, 1, vim.fs.joinpath(vim.env.JAVA_HOME, "bin", "java"))
+  end
   for _, candidate in ipairs(candidates) do
     if candidate ~= "" and vim.fn.executable(candidate) == 1 then
       local result = vim.system({ candidate, "-version" }, { text = true }):wait()
@@ -40,7 +42,7 @@ local function start_jdtls(bufnr)
 
   local java = java_executable()
   if not java then
-    vim.notify_once("JDTLS exige Java 21+ (Arch: sudo pacman -S jdk-openjdk)", vim.log.levels.WARN)
+    vim.notify_once("JDTLS exige Java 21+ em JAVA_HOME ou PATH", vim.log.levels.WARN)
     return
   end
 
