@@ -17,6 +17,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./SilentSDDM/nix/module.nix
+    (builtins.getFlake "github:poeck/claude-desktop-nix-flake").nixosModules.default
   ];
 
   # ---------------------------------------------------------------------------
@@ -49,6 +50,11 @@ in
 
   # Testar reinício via PCI
   boot.kernelParams = [ "reboot=pci" ];
+
+
+  # ------------------------------------------------------------
+
+  programs.claude-desktop.enable = true;
 
   # ---------------------------------------------------------------------------
   # Filesystems
@@ -299,6 +305,9 @@ in
 
     # Mouse
     bibata-cursors
+
+    # Claudao
+    unstable.claude-code
   ];
 
   # ---------------------------------------------------------------------------
