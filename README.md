@@ -22,16 +22,24 @@ hypr/.config/hypr/hyprland.conf  ->  ~/.config/hypr/hyprland.conf
 | `btop`, `cava`, `fastfetch`, `wiremix`, `qalculate`, `spotatui`, `swappy`, `MangoHud`, `tuxedo` | Utilitários |
 | `nixos`      | `configuration.nix`, tema do SDDM e do GRUB   |
 
-## Hardware de referência (desktop)
+## Hardware de referência (notebook)
 
-| Componente | Modelo                          |
-| ---------- | ------------------------------- |
-| CPU        | AMD Ryzen 7 5700X               |
-| GPU        | NVIDIA GeForce RTX 5060 Ti      |
-| SSD (principal) | M.2 NVMe de 512 GB         |
-| HD (secundário) | 1 TB                       |
+Esta branch (`dotfiles/notebook`) é adaptada para o **Samsung Galaxy Book 4** (15.6" Full HD). A branch `main` é a do desktop.
 
-O `nixos/configuration.nix` já está ajustado para esse hardware (driver NVIDIA e montagem do HD em `/mnt/HDD`). Em outra máquina, revise essas partes.
+| Componente | Modelo                                  |
+| ---------- | --------------------------------------- |
+| CPU / GPU  | Intel Core i5 (gráficos integrados Intel) |
+| RAM        | 16 GB                                   |
+| SSD        | 512 GB                                  |
+| Tela       | 15.6" 1920x1080 @ 60 Hz (`eDP-1`)       |
+
+O desktop (`main`) usa Ryzen 7 5700X, RTX 5060 Ti, SSD M.2 de 512 GB e HD de 1 TB.
+
+Diferenças em relação ao desktop:
+
+- **Sem mouse:** os atalhos não dependem de botões extras. O microfone é mutado com `SUPER + -` (a tecla `XF86AudioMicMute` também funciona) e a janela fecha com `SUPER + W`. O touchpad tem toque para clicar, rolagem natural, desativação ao digitar e gesto de 3 dedos para trocar de workspace.
+- **Monitores:** a tela interna é `eDP-1`. Qualquer monitor externo é detectado sozinho, com resolução preferida, à direita da tela interna. O Waybar tem uma barra para o `eDP-1` com brilho e bateria, e o módulo de GPU NVIDIA foi removido.
+- **NixOS:** Intel no lugar de NVIDIA, GRUB em UEFI, kernel recente, firmware de áudio SOF, Bluetooth, bateria, KDE Plasma 6 e Hyprland no SDDM. Não há HD secundário: os pontos de montagem `/mnt/HDD` e `/mnt/Backup` foram removidos.
 
 ## Pré-requisitos
 
@@ -147,7 +155,9 @@ Guarde apenas:
 
 ### Disco secundário (HDD ou SSD não primário): volume
 
-Neste setup é o `/mnt/HDD` (1 TB, btrfs, label `HDD`). Há também o `/mnt/Backup` para backups. Os dois estão em `fileSystems` no `configuration.nix` com `nofail`, então o boot não trava se o disco não estiver conectado.
+> **No notebook (esta branch)** só existe o SSD de 512 GB, então não há disco secundário configurado. `Downloads`, `Documentos` e `Videos` ficam em `~` normalmente. Se usar um HD ou SSD externo, monte-o em `/mnt/HDD` (adicione o `fileSystems` no `configuration.nix` com `nofail`) e siga os passos abaixo.
+
+No desktop (`main`) o disco secundário é o `/mnt/HDD` (1 TB, btrfs, label `HDD`). Há também o `/mnt/Backup` para backups. Os dois estão em `fileSystems` no `configuration.nix` com `nofail`, então o boot não trava se o disco não estiver conectado.
 
 Use o disco secundário para:
 

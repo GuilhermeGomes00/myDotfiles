@@ -27,9 +27,12 @@ in
   boot.loader = {
     timeout = 10;
 
+    efi.canTouchEfiVariables = true;
+
     grub = {
       enable = true;
-      device = "/dev/nvme0n1";
+      device = "nodev";
+      efiSupport = true;
 
       useOSProber = true;
       fsIdentifier = "provided";
@@ -45,11 +48,8 @@ in
     };
   };
 
-  # Kernel
-  boot.kernelPackages = pkgs.linuxPackages;
-
-  # Testar reinício via PCI
-  boot.kernelParams = [ "reboot=pci" ];
+  # Kernel recente: melhor suporte ao hardware e ao driver samsung-galaxybook
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
 
   # ------------------------------------------------------------
@@ -57,28 +57,10 @@ in
   programs.claude-desktop.enable = true;
 
   # ---------------------------------------------------------------------------
-  # Filesystems
-  # ---------------------------------------------------------------------------
-
-  # HD de 1 TB
-  fileSystems."/mnt/HDD" = {
-    device = "/dev/disk/by-label/HDD";
-    fsType = "btrfs";
-    options = [ "nofail" ];
-  };
-
-  # Partição de backups
-  fileSystems."/mnt/Backup" = {
-    device = "/dev/disk/by-label/Backup";
-    fsType = "btrfs";
-    options = [ "nofail" ];
-  };
-
-  # ---------------------------------------------------------------------------
   # Sistema e rede
   # ---------------------------------------------------------------------------
 
-  networking.hostName = "nixos";
+  networking.hostName = "notebook";
   networking.networkmanager.enable = true;
 
   time.timeZone = "America/Sao_Paulo";
@@ -107,6 +89,7 @@ in
     extraGroups = [
       "networkmanager"
       "wheel"
+      "video" # brightnessctl sem sudo
     ];
     packages = with pkgs; [ ];
   };
@@ -196,6 +179,7 @@ in
     unstable.yazi
     kdePackages.dolphin
     btop
+    brightnessctl
     grim
     slurp
     swappy
@@ -401,21 +385,54 @@ in
   };
 
   # ---------------------------------------------------------------------------
-  # NVIDIA - RTX 5060 Ti
+  # Vídeo - Intel (Galaxy Book 4)
   # ---------------------------------------------------------------------------
 
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    extraPackages = with pkgs; [
+      intel-media-driver # aceleração de vídeo (VA-API)
+      vpl-gpu-rt # Quick Sync
+    ];
   };
 
-  services.xserver.videoDrivers = [ "nvidia" ];
+  services.xserver.videoDrivers = [ "modesetting" ];
 
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = true;
-    nvidiaSettings = true;
+  # ---------------------------------------------------------------------------
+  # Notebook - Samsung Galaxy Book 4
+  # ---------------------------------------------------------------------------
+
+  # Firmware (Wi-Fi, Bluetooth) e microcode da Intel
+  hardware.enableRedistributableFirmware = true;
+  hardware.cpu.intel.updateMicrocode = true;
+
+  # Firmware de áudio Intel SOF (alto-falantes e microfone)
+  hardware.firmware = [ pkgs.sof-firmware ];
+
+  # Touchpad
+  services.libinput.enable = true;
+
+  # Bluetooth
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
   };
+
+  # Bateria e temperatura
+  services.upower.enable = true;
+  services.thermald.enable = true;
+  powerManagement.enable = true;
+
+  # Perfis de energia (usados pelo KDE Plasma)
+  services.power-profiles-daemon.enable = true;
+
+  # ---------------------------------------------------------------------------
+  # KDE Plasma
+  # ---------------------------------------------------------------------------
+
+  # Aparece no SDDM junto com a sessão do Hyprland
+  services.desktopManager.plasma6.enable = true;
 
   # ---------------------------------------------------------------------------
   # Hyprland

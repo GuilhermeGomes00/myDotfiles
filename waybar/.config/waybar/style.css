@@ -36,7 +36,8 @@ window#waybar {
 #custom-weather,
 #network,
 #cpu,
-#custom-gpu,
+#backlight,
+#battery,
 #memory,
 #custom-wireplumber,
 #custom-microphone,
@@ -82,7 +83,6 @@ window#waybar {
 
 /* Indicadores solicitados: sempre visíveis. */
 #cpu,
-#custom-gpu,
 #memory {
   color: @vermelho_claro;
 }
@@ -104,7 +104,8 @@ window#waybar {
 #custom-weather:hover,
 #network:hover,
 #cpu:hover,
-#custom-gpu:hover,
+#backlight:hover,
+#battery:hover,
 #memory:hover,
 #custom-wireplumber:hover,
 #custom-microphone:hover,
@@ -142,4 +143,12 @@ tooltip {
 }
 tooltip label {
   color: @texto;
+}
+
+#battery.warning {
+  color: @vermelho_claro;
+}
+
+#battery.critical {
+  color: @vermelho;
 }

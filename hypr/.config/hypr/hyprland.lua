@@ -19,27 +19,22 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- Tela interna do Galaxy Book 4 (15.6" Full HD)
 hl.monitor({
-	output = "",
-	mode = "",
-	position = "auto",
-	scale = "auto",
-})
-
-hl.monitor({
-	output = "DP-1",
-	mode = "1920x1080@240",
+	output = "eDP-1",
+	mode = "1920x1080@60",
 	position = "0x0",
 	scale = "1",
 	transform = 0,
 })
 
+-- Qualquer monitor externo (HDMI, DisplayPort, USB-C): resolução e taxa
+-- preferidas, posicionado automaticamente à direita da tela interna.
 hl.monitor({
-	output = "HDMI-A-1",
-	mode = "1920x1080@100",
-	position = "-1920x0",
-	scale = "1",
-	transform = 0,
+	output = "",
+	mode = "preferred",
+	position = "auto-right",
+	scale = "auto",
 })
 
 ---------------------
@@ -255,7 +250,11 @@ hl.config({
 		accel_profile = "flat",
 
 		touchpad = {
-			natural_scroll = false,
+			natural_scroll = true,
+			disable_while_typing = true,
+			clickfinger_behavior = true,
+			tap_to_click = true,
+			scroll_factor = 0.6,
 		},
 	},
 })
@@ -357,9 +356,6 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 ---- PERSONAL BINDS ---
 -----------------------
 
--- SUPER + botão do meio do mouse fecha a janela
-hl.bind(mainMod .. " + mouse:274", hl.dsp.window.close())
-
 -- SUPER + w fecha janela
 hl.bind(mainMod .. " + W", hl.dsp.window.close())
 
@@ -381,11 +377,8 @@ hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd(terminal .. " -e btop"))
 -- Print: seleciona uma área da tela e abre no Swappy
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
 
--- SHIFT + M5 muta/desmuta o microfone e toca um som
-hl.bind(
-	"SHIFT + mouse:276",
-	hl.dsp.exec_cmd('sh "$HOME/.config/waybar/assets/toggle_mic.sh"')
-)
+-- SUPER + - muta/desmuta o microfone e toca um som
+hl.bind(mainMod .. " + minus", hl.dsp.exec_cmd('sh "$HOME/.config/waybar/assets/toggle_mic.sh"'))
 
 local mango = os.getenv("HOME") .. "/.local/bin/mangohud-cs2-toggle"
 
