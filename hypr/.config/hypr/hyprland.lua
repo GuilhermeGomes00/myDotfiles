@@ -381,9 +381,9 @@ hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd(terminal .. " -e btop"))
 -- Print: seleciona uma área da tela e abre no Swappy
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
 
--- CTRL + SHIFT + M3 muta/desmuta o microfone e toca um som
+-- SHIFT + M5 muta/desmuta o microfone e toca um som
 hl.bind(
-	"CTRL + SHIFT + mouse:274",
+	"SHIFT + mouse:276",
 	hl.dsp.exec_cmd('sh "$HOME/.config/waybar/assets/toggle_mic.sh"')
 )
 
